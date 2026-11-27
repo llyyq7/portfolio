@@ -34,6 +34,15 @@ body {
     font-size: 15px;
     color: #222;
 }
+.img-box{
+    width:100%;
+    max-width:700px;
+    margin:0 auto;
+}
+.img-box img{
+    width:100%;
+    display:block;
+}
 </style>
 </head>
 <body>
@@ -66,6 +75,17 @@ body {
     <div class="view-box" id="box4"></div>
     <div class="desc">
         <strong>小房子模型</strong>
+    </div>
+</div>
+
+<!-- 新增：VRay渲染打光 图片项 -->
+<div class="item">
+    <div class="img-box">
+        <img src="11.png" alt="VRay渲染打光">
+    </div>
+    <div class="desc">
+        <strong>VRay渲染打光</strong><br>
+        本次练习场景渲染打光，灯光按照穹顶灯、太阳光、平面光的顺序分层设置；目前还不清楚原因，渲染出来的画面整体有点模糊，后续需要再检查采样、降噪和材质相关参数。
     </div>
 </div>
 
