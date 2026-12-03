@@ -23,12 +23,18 @@ header {
     background: linear-gradient(135deg, #2b2f36 0%, #3d434d 100%);
     color: #fff;
     text-align: center;
-    padding: 42px 20px 36px;
+    padding: 42px 20px 30px;
 }
 header h1 {
     font-size: 30px;
     letter-spacing: 4px;
     font-weight: 700;
+}
+header .hint {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #c9ced6;
+    letter-spacing: 1px;
 }
 
 /* ===== 卡片网格 ===== */
@@ -54,10 +60,25 @@ header h1 {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
 }
 
+/* 一个卡片内：实体 + 边面 并排 */
+.stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+.stage-col {
+    display: flex;
+    flex-direction: column;
+}
+.stage-label {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+}
+
 .view-box {
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
     background: #f6f7f9;
     border: 1px solid #e0e3e8;
     border-radius: 10px;
@@ -107,12 +128,22 @@ header h1 {
 
 <header>
     <h1>3ds Max 建模作品集</h1>
+    <p class="hint">操作提示：按住鼠标左键拖动可旋转模型，滚轮缩放，右键拖动平移</p>
 </header>
 
 <div class="wrap">
 
     <div class="item">
-        <div class="view-box" id="box1"></div>
+        <div class="stage">
+            <div class="stage-col">
+                <div class="view-box" id="box1"></div>
+                <div class="stage-label">实体显示</div>
+            </div>
+            <div class="stage-col">
+                <div class="view-box" id="box1w"></div>
+                <div class="stage-label">边面显示</div>
+            </div>
+        </div>
         <div class="desc">
             <strong>沙发模型</strong><br>
             本作品参照抖音 @3dmax效果图教学 的教程完成建模。<br>
@@ -121,14 +152,32 @@ header h1 {
     </div>
 
     <div class="item">
-        <div class="view-box" id="box2"></div>
+        <div class="stage">
+            <div class="stage-col">
+                <div class="view-box" id="box2"></div>
+                <div class="stage-label">实体显示</div>
+            </div>
+            <div class="stage-col">
+                <div class="view-box" id="box2w"></div>
+                <div class="stage-label">边面显示</div>
+            </div>
+        </div>
         <div class="desc">
             <strong>书架模型</strong>
         </div>
     </div>
 
     <div class="item">
-        <div class="view-box" id="box3"></div>
+        <div class="stage">
+            <div class="stage-col">
+                <div class="view-box" id="box3"></div>
+                <div class="stage-label">实体显示</div>
+            </div>
+            <div class="stage-col">
+                <div class="view-box" id="box3w"></div>
+                <div class="stage-label">边面显示</div>
+            </div>
+        </div>
         <div class="desc">
             <strong>电脑键盘鼠标模型</strong><br>
             空格键是长条形状，分段不够，加了切角和涡轮平滑之后角变尖了，跟别的按键样子不一样。下次做这种长模型要留意分段数量。
@@ -136,13 +185,22 @@ header h1 {
     </div>
 
     <div class="item">
-        <div class="view-box" id="box4"></div>
+        <div class="stage">
+            <div class="stage-col">
+                <div class="view-box" id="box4"></div>
+                <div class="stage-label">实体显示</div>
+            </div>
+            <div class="stage-col">
+                <div class="view-box" id="box4w"></div>
+                <div class="stage-label">边面显示</div>
+            </div>
+        </div>
         <div class="desc">
             <strong>小房子模型</strong>
         </div>
     </div>
 
-    <!-- 新增：VRay渲染打光 图片项 -->
+    <!-- VRay渲染打光 图片项 -->
     <div class="item">
         <div class="img-box">
             <img src="11.png" alt="VRay渲染打光">
@@ -159,7 +217,29 @@ header h1 {
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-function createModel(containerId, glbFile, type) {
+// 给模型叠加线框，实现“实体面 + 边线”的边面显示
+function addWireframe(model) {
+    model.traverse(function (obj) {
+        if (obj.isMesh) {
+            const wf = new THREE.Mesh(
+                obj.geometry,
+                new THREE.MeshBasicMaterial({
+                    color: 0x333333,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.3
+                })
+            );
+            wf.position.copy(obj.position);
+            wf.rotation.copy(obj.rotation);
+            wf.scale.copy(obj.scale);
+            obj.parent.add(wf);
+        }
+    });
+}
+
+// showWire 为 true 时叠加线框（边面），false 时保持纯实体
+function createModel(containerId, glbFile, type, showWire) {
     const dom = document.getElementById(containerId);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xffffff);
@@ -185,14 +265,15 @@ function createModel(containerId, glbFile, type) {
     controls.enableZoom = true;
     controls.enablePan = true;
 
-    const ambientIntensity = type === "sofa" ? 1.8 : (type === "pcset" ? 1.4 : 0.88);
+    // 房子单独提高环境光，避免画面偏暗
+    const ambientIntensity = type === "sofa" ? 1.8 : (type === "pcset" ? 1.4 : (type === "house" ? 1.5 : 0.88));
     const ambient = new THREE.AmbientLight(0xffffff, ambientIntensity);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.4);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, type === "house" ? 1.6 : 1.4);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, type === "house" ? 2.2 : 1.8);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
 
@@ -210,17 +291,16 @@ function createModel(containerId, glbFile, type) {
         function (res) {
             const model = res.scene;
             scene.add(model);
+            if (showWire) addWireframe(model);   // 仅边面那一格叠加线框
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
             model.position.sub(center);
             controls.target.set(0, 0, 0);
             controls.update();
 
-            // 拿到模型自身宽高比例
             const size = new THREE.Vector3();
             box.getSize(size);
             const modelRatio = size.x / size.y;
-            // 画布基准宽度，不超过容器最大宽度
             const baseW = dom.clientWidth;
             const canvasW = baseW;
             const canvasH = canvasW / modelRatio;
@@ -242,10 +322,18 @@ function createModel(containerId, glbFile, type) {
     render();
 }
 
-createModel("box1", "sofa.glb", "sofa");
-createModel("box2", "bookshelf.glb", "shelf");
-createModel("box3", "THREE.glb", "pcset");
-createModel("box4", "home.glb", "house");
+// 沙发
+createModel("box1", "sofa.glb", "sofa", false);
+createModel("box1w", "sofa.glb", "sofa", true);
+// 书架
+createModel("box2", "bookshelf.glb", "shelf", false);
+createModel("box2w", "bookshelf.glb", "shelf", true);
+// 键鼠
+createModel("box3", "THREE.glb", "pcset", false);
+createModel("box3w", "THREE.glb", "pcset", true);
+// 小房子
+createModel("box4", "home.glb", "house", false);
+createModel("box4w", "home.glb", "house", true);
 </script>
 
 </body>
