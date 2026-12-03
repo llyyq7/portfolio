@@ -36,7 +36,6 @@ header .hint {
     letter-spacing: 1px;
 }
 
-/* 一行一个模型 */
 .wrap {
     max-width: 1100px;
     margin: 0 auto;
@@ -100,6 +99,20 @@ header .hint {
     font-size: 13px;
 }
 
+.dl-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: #2b2f36;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.dl-btn:hover {
+    background: #3d434d;
+}
+
 @media (max-width: 760px) {
     header h1 {
         font-size: 24px;
@@ -121,14 +134,16 @@ header .hint {
         <div class="desc">
             <strong>沙发模型</strong><br>
             本作品参照抖音 @3dmax效果图教学 的教程完成建模。<br>
-            不足之处：模型部分结构布线分配不够合理，转角位置布线杂乱；仅简单赋予单色，缺少细节表现，整体效果比较单调。
+            不足之处：模型部分结构布线分配不够合理，转角位置布线杂乱；仅简单赋予单色，缺少细节表现，整体效果比较单调。<br>
+            <a class="dl-btn" href="1.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
 
     <div class="item">
         <div class="view-box" id="box2"></div>
         <div class="desc">
-            <strong>书架模型</strong>
+            <strong>书架模型</strong><br>
+            <a class="dl-btn" href="shujia.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
 
@@ -137,7 +152,8 @@ header .hint {
         <div class="desc">
             <strong>电脑键盘鼠标模型</strong><br>
             空格键是长条形状，分段不够，加了切角和涡轮平滑之后角变尖了，跟别的按键样子不一样。下次做这种长模型要留意分段数量。<br>
-            <span class="slow">模型文件较大，首次加载可能稍慢，请耐心等待。</span>
+            <span class="slow">模型文件较大，首次加载可能稍慢，请耐心等待。</span><br>
+            <a class="dl-btn" href="3.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
 
@@ -145,7 +161,8 @@ header .hint {
         <div class="view-box" id="box4"></div>
         <div class="desc">
             <strong>小房子模型</strong><br>
-            <span class="slow">模型文件较大，首次加载可能稍慢，请耐心等待。</span>
+            <span class="slow">模型文件较大，首次加载可能稍慢，请耐心等待。</span><br>
+            <a class="dl-btn" href="home.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
 
@@ -191,24 +208,30 @@ function createModel(containerId, glbFile, type) {
     controls.enableZoom = true;
     controls.enablePan = true;
 
-    const ambientIntensity = type === "sofa" ? 1.8 : (type === "pcset" ? 1.4 : (type === "house" ? 1.5 : 0.88));
+    const isHouse = type === "house";
+
+    const ambientIntensity = type === "sofa" ? 1.8 : (type === "pcset" ? 1.4 : (isHouse ? 1.9 : 0.88));
     const ambient = new THREE.AmbientLight(0xffffff, ambientIntensity);
     scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, type === "house" ? 1.6 : 1.4);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, isHouse ? 1.8 : 1.4);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, type === "house" ? 2.2 : 1.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, isHouse ? 2.0 : 1.8);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
 
-    const fillLight1 = new THREE.DirectionalLight(0xffffff, 1.2);
+    const fillLight1 = new THREE.DirectionalLight(0xffffff, isHouse ? 1.6 : 1.2);
     fillLight1.position.set(-5, 4, -4);
     scene.add(fillLight1);
 
-    const fillLight2 = new THREE.DirectionalLight(0xffffff, 1.0);
+    const fillLight2 = new THREE.DirectionalLight(0xffffff, isHouse ? 1.4 : 1.0);
     fillLight2.position.set(0, -3, 4);
     scene.add(fillLight2);
+
+    const backLight = new THREE.DirectionalLight(0xffffff, isHouse ? 1.2 : 0.5);
+    backLight.position.set(-6, 5, -6);
+    scene.add(backLight);
 
     const loader = new THREE.GLTFLoader();
     loader.load(
