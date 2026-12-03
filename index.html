@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>3dmax</title>
 <style>
 * {
@@ -9,90 +10,154 @@
     padding: 0;
     box-sizing: border-box;
 }
+
 body {
     font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
-    background: #f0f0f0;
-    padding: 15px;
+    background: #eceef1;
+    color: #222;
+    padding: 0 0 40px;
 }
+
+/* ===== 顶部标题 ===== */
+header {
+    background: linear-gradient(135deg, #2b2f36 0%, #3d434d 100%);
+    color: #fff;
+    text-align: center;
+    padding: 42px 20px 36px;
+}
+header h1 {
+    font-size: 30px;
+    letter-spacing: 4px;
+    font-weight: 700;
+}
+
+/* ===== 卡片网格 ===== */
+.wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
 .item {
     background: #ffffff;
-    border: 2px solid #888;
-    padding: 12px;
-    margin-bottom: 15px;
+    border: 1px solid #e3e6ea;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
+.item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+}
+
 .view-box {
     width: 100%;
     max-width: 700px;
     margin: 0 auto;
-    background: #ffffff;
-    border: 1px solid #bbb;
+    background: #f6f7f9;
+    border: 1px solid #e0e3e8;
+    border-radius: 10px;
+    overflow: hidden;
     /* 不固定比例！由js控制 */
 }
+
+.img-box {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.img-box img {
+    width: 100%;
+    display: block;
+}
+
 .desc {
-    margin-top: 12px;
+    margin-top: 14px;
     line-height: 1.8;
     font-size: 15px;
-    color: #222;
+    color: #333;
 }
-.img-box{
-    width:100%;
-    max-width:700px;
-    margin:0 auto;
+.desc strong {
+    display: inline-block;
+    font-size: 17px;
+    color: #1f2329;
+    margin-bottom: 4px;
+    padding-left: 10px;
+    border-left: 4px solid #d98a3d;
 }
-.img-box img{
-    width:100%;
-    display:block;
+
+/* 窄屏单列 */
+@media (max-width: 760px) {
+    .wrap {
+        grid-template-columns: 1fr;
+    }
+    header h1 {
+        font-size: 24px;
+    }
 }
 </style>
 </head>
 <body>
 
-<div class="item">
-    <div class="view-box" id="box1"></div>
-    <div class="desc">
-        <strong>沙发模型</strong><br>
-        本作品参照抖音 @3dmax效果图教学 的教程完成建模。<br>
-        不足之处：模型部分结构布线分配不够合理，转角位置布线杂乱；仅简单赋予单色，缺少细节表现，整体效果比较单调。
-    </div>
-</div>
+<header>
+    <h1>3ds Max 建模作品集</h1>
+</header>
 
-<div class="item">
-    <div class="view-box" id="box2"></div>
-    <div class="desc">
-        <strong>书架模型</strong>
-    </div>
-</div>
+<div class="wrap">
 
-<div class="item">
-    <div class="view-box" id="box3"></div>
-    <div class="desc">
-        <strong>电脑键盘鼠标模型</strong><br>
-        空格键是长条形状，分段不够，加了切角和涡轮平滑之后角变尖了，跟别的按键样子不一样。下次做这种长模型要留意分段数量。
+    <div class="item">
+        <div class="view-box" id="box1"></div>
+        <div class="desc">
+            <strong>沙发模型</strong><br>
+            本作品参照抖音 @3dmax效果图教学 的教程完成建模。<br>
+            不足之处：模型部分结构布线分配不够合理，转角位置布线杂乱；仅简单赋予单色，缺少细节表现，整体效果比较单调。
+        </div>
     </div>
-</div>
 
-<div class="item">
-    <div class="view-box" id="box4"></div>
-    <div class="desc">
-        <strong>小房子模型</strong>
+    <div class="item">
+        <div class="view-box" id="box2"></div>
+        <div class="desc">
+            <strong>书架模型</strong>
+        </div>
     </div>
-</div>
 
-<!-- 新增：VRay渲染打光 图片项 -->
-<div class="item">
-    <div class="img-box">
-        <img src="11.png" alt="VRay渲染打光">
+    <div class="item">
+        <div class="view-box" id="box3"></div>
+        <div class="desc">
+            <strong>电脑键盘鼠标模型</strong><br>
+            空格键是长条形状，分段不够，加了切角和涡轮平滑之后角变尖了，跟别的按键样子不一样。下次做这种长模型要留意分段数量。
+        </div>
     </div>
-    <div class="desc">
-        <strong>VRay渲染打光</strong><br>
-        本次练习场景渲染打光，灯光按照穹顶灯、太阳光、平面光的顺序分层设置；目前还不清楚原因，渲染出来的画面整体有点模糊，后续需要再检查采样、降噪和材质相关参数。
+
+    <div class="item">
+        <div class="view-box" id="box4"></div>
+        <div class="desc">
+            <strong>小房子模型</strong>
+        </div>
     </div>
+
+    <!-- 新增：VRay渲染打光 图片项 -->
+    <div class="item">
+        <div class="img-box">
+            <img src="11.png" alt="VRay渲染打光">
+        </div>
+        <div class="desc">
+            <strong>VRay渲染打光</strong><br>
+            本次练习场景渲染打光，灯光按照穹顶灯、太阳光、平面光的顺序分层设置；目前还不清楚原因，渲染出来的画面整体有点模糊，后续需要再检查采样、降噪和材质相关参数。
+        </div>
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-
 <script>
 function createModel(containerId, glbFile, type) {
     const dom = document.getElementById(containerId);
@@ -148,17 +213,17 @@ function createModel(containerId, glbFile, type) {
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
             model.position.sub(center);
-            controls.target.set(0,0,0);
+            controls.target.set(0, 0, 0);
             controls.update();
 
+            // 拿到模型自身宽高比例
             const size = new THREE.Vector3();
             box.getSize(size);
             const modelRatio = size.x / size.y;
-
+            // 画布基准宽度，不超过容器最大宽度
             const baseW = dom.clientWidth;
             const canvasW = baseW;
             const canvasH = canvasW / modelRatio;
-
             renderer.setSize(canvasW, canvasH);
             camera.aspect = canvasW / canvasH;
             camera.updateProjectionMatrix();
@@ -182,5 +247,6 @@ createModel("box2", "bookshelf.glb", "shelf");
 createModel("box3", "THREE.glb", "pcset");
 createModel("box4", "home.glb", "house");
 </script>
+
 </body>
 </html>
