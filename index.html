@@ -10,14 +10,12 @@
     padding: 0;
     box-sizing: border-box;
 }
-
 body {
     font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
     background: #eceef1;
     color: #222;
     padding: 0 0 40px;
 }
-
 header {
     background: linear-gradient(135deg, #2b2f36 0%, #3d434d 100%);
     color: #fff;
@@ -35,7 +33,6 @@ header .hint {
     color: #c9ced6;
     letter-spacing: 1px;
 }
-
 .wrap {
     max-width: 1100px;
     margin: 0 auto;
@@ -44,7 +41,6 @@ header .hint {
     grid-template-columns: 1fr;
     gap: 20px;
 }
-
 .item {
     background: #ffffff;
     border: 1px solid #e3e6ea;
@@ -57,7 +53,6 @@ header .hint {
     transform: translateY(-4px);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
 }
-
 .view-box {
     width: 100%;
     max-width: 700px;
@@ -67,7 +62,6 @@ header .hint {
     border-radius: 10px;
     overflow: hidden;
 }
-
 .img-box {
     width: 100%;
     max-width: 700px;
@@ -78,8 +72,8 @@ header .hint {
 .img-box img {
     width: 100%;
     display: block;
+    cursor: zoom-in;
 }
-
 .desc {
     margin-top: 14px;
     line-height: 1.8;
@@ -98,7 +92,6 @@ header .hint {
     color: #888;
     font-size: 13px;
 }
-
 .dl-btn {
     display: inline-block;
     margin-top: 10px;
@@ -112,7 +105,6 @@ header .hint {
 .dl-btn:hover {
     background: #3d434d;
 }
-
 @media (max-width: 760px) {
     header h1 {
         font-size: 24px;
@@ -121,14 +113,11 @@ header .hint {
 </style>
 </head>
 <body>
-
 <header>
     <h1>3ds Max 建模作品集</h1>
     <p class="hint">操作提示：按住鼠标左键拖动可旋转模型，滚轮缩放，右键拖动平移</p>
 </header>
-
 <div class="wrap">
-
     <div class="item">
         <div class="view-box" id="box1"></div>
         <div class="desc">
@@ -138,7 +127,6 @@ header .hint {
             <a class="dl-btn" href="1.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
-
     <div class="item">
         <div class="view-box" id="box2"></div>
         <div class="desc">
@@ -146,7 +134,6 @@ header .hint {
             <a class="dl-btn" href="shujia.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
-
     <div class="item">
         <div class="view-box" id="box3"></div>
         <div class="desc">
@@ -156,7 +143,6 @@ header .hint {
             <a class="dl-btn" href="3.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
-
     <div class="item">
         <div class="view-box" id="box4"></div>
         <div class="desc">
@@ -165,7 +151,6 @@ header .hint {
             <a class="dl-btn" href="home.max" download>下载 3ds Max 源文件</a>
         </div>
     </div>
-
     <div class="item">
         <div class="img-box">
             <img src="11.png" alt="VRay渲染打光">
@@ -175,9 +160,10 @@ header .hint {
             本次练习场景渲染打光，灯光按照穹顶灯、太阳光、平面光的顺序分层设置；目前还不清楚原因，渲染出来的画面整体有点模糊，后续需要再检查采样、降噪和材质相关参数。
         </div>
     </div>
-
 </div>
-
+<div id="lightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out;">
+    <img id="lightbox-img" style="max-width:92%;max-height:92%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);user-select:none;">
+</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -186,7 +172,6 @@ function createModel(containerId, glbFile, type) {
     const dom = document.getElementById(containerId);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xffffff);
-
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
     if (type === "sofa") {
         camera.position.set(4, 3, 9);
@@ -197,42 +182,32 @@ function createModel(containerId, glbFile, type) {
     } else {
         camera.position.set(2.5, 2, 5.5);
     }
-
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(window.devicePixelRatio);
     dom.appendChild(renderer.domElement);
-
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enableRotate = true;
     controls.enableZoom = true;
     controls.enablePan = true;
-
     const isHouse = type === "house";
-
     const ambientIntensity = type === "sofa" ? 1.8 : (type === "pcset" ? 1.4 : (isHouse ? 1.9 : 0.88));
     const ambient = new THREE.AmbientLight(0xffffff, ambientIntensity);
     scene.add(ambient);
-
     const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, isHouse ? 1.8 : 1.4);
     scene.add(hemi);
-
     const keyLight = new THREE.DirectionalLight(0xffffff, isHouse ? 2.0 : 1.8);
     keyLight.position.set(5, 8, 6);
     scene.add(keyLight);
-
     const fillLight1 = new THREE.DirectionalLight(0xffffff, isHouse ? 1.6 : 1.2);
     fillLight1.position.set(-5, 4, -4);
     scene.add(fillLight1);
-
     const fillLight2 = new THREE.DirectionalLight(0xffffff, isHouse ? 1.4 : 1.0);
     fillLight2.position.set(0, -3, 4);
     scene.add(fillLight2);
-
     const backLight = new THREE.DirectionalLight(0xffffff, isHouse ? 1.2 : 0.5);
     backLight.position.set(-6, 5, -6);
     scene.add(backLight);
-
     const loader = new THREE.GLTFLoader();
     loader.load(
         glbFile,
@@ -244,7 +219,6 @@ function createModel(containerId, glbFile, type) {
             model.position.sub(center);
             controls.target.set(0, 0, 0);
             controls.update();
-
             const size = new THREE.Vector3();
             box.getSize(size);
             const modelRatio = size.x / size.y;
@@ -260,7 +234,6 @@ function createModel(containerId, glbFile, type) {
             console.error(err);
         }
     );
-
     function render() {
         requestAnimationFrame(render);
         controls.update();
@@ -268,12 +241,88 @@ function createModel(containerId, glbFile, type) {
     }
     render();
 }
-
 createModel("box1", "sofa.glb", "sofa");
 createModel("box2", "bookshelf.glb", "shelf");
 createModel("box3", "THREE.glb", "pcset");
 createModel("box4", "home.glb", "house");
 </script>
+<script>
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const renderImg = document.querySelector('.img-box img');
 
+let scale = 1;
+let offsetX = 0;
+let offsetY = 0;
+let dragging = false;
+let startX = 0;
+let startY = 0;
+
+function applyTransform() {
+    lightboxImg.style.transform = 'translate(' + offsetX + 'px, ' + offsetY + 'px) scale(' + scale + ')';
+}
+
+function resetView() {
+    scale = 1;
+    offsetX = 0;
+    offsetY = 0;
+    applyTransform();
+}
+
+renderImg.addEventListener('click', function () {
+    lightboxImg.src = this.src;
+    resetView();
+    lightboxImg.style.cursor = 'grab';
+    lightbox.style.display = 'flex';
+});
+
+// 滚轮缩放：放大倍数 1～5
+lightbox.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    let next = scale * factor;
+    next = Math.min(5, Math.max(1, next));
+    scale = next;
+    applyTransform();
+}, { passive: false });
+
+// 鼠标拖动平移
+lightboxImg.addEventListener('mousedown', function (e) {
+    dragging = true;
+    startX = e.clientX - offsetX;
+    startY = e.clientY - offsetY;
+    lightboxImg.style.cursor = 'grabbing';
+});
+
+document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    offsetX = e.clientX - startX;
+    offsetY = e.clientY - startY;
+    applyTransform();
+});
+
+document.addEventListener('mouseup', function () {
+    dragging = false;
+    lightboxImg.style.cursor = 'grab';
+});
+
+// 双击复位到原始大小
+lightboxImg.addEventListener('dblclick', function () {
+    resetView();
+});
+
+// 点黑色空白背景关闭；点在图片上不关闭
+lightbox.addEventListener('click', function (e) {
+    if (e.target === lightbox) {
+        lightbox.style.display = 'none';
+    }
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        lightbox.style.display = 'none';
+    }
+});
+</script>
 </body>
 </html>
